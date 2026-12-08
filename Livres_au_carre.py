@@ -50,7 +50,6 @@ class MainWindow(QMainWindow):
         self.createActions()
         self.createMenu()
         self.createToolBar()
-        self.showFullScreen()
 
     def setup(self):
         self.Zentral_Widget = QWidget()
@@ -1021,11 +1020,11 @@ class MainWindow(QMainWindow):
         self.Schriftart = self.Schriftart_cb.currentText()
 
     def datenLaden(self):
-        db = QSqlDatabase.addDatabase("QSQLITE")
+        db = QSqlDatabase.addDatabase("QSQLITE", "Verbindung_2")
         db.setDatabaseName("Datenbank.db")
         db.open()
 
-        self.query = QSqlQuery()
+        self.query = QSqlQuery(db)
 
 class Buch(QWidget):
     def __init__(self):
@@ -1078,7 +1077,77 @@ class Buch(QWidget):
         self.form.addRow(Genre, Genre_Anzeige)
         self.form.addRow(Anmerkungen, Anmerkungen_Anzeige)
 
+class LoginWindow(QWidget):
+
+    def __init__(self):
+        super().__init__()
+        self.datenLaden()
+        self.initializeUI()
+
+    def initializeUI(self):
+        self.setMinimumSize(600, 400)
+        self.setWindowTitle("Livres au carré - Bibliotheksverwaltung - Anmeldung")
+
+        self.setup()
+        self.show()
+
+    def setup(self):
+        VBox = QVBoxLayout()
+        Form = QFormLayout()
+        Hinweis_Anzeige = QLabel("Namen mit Bindestrichen eingeben (Vorname_Nachname).")
+        Hinweis_Anzeige.setFont(QFont("Arial", 12))
+        Titel_Anzeige = QLabel("Anmeldung")
+        Titel_Anzeige.setFont(QFont("Arial", 21))
+        Name_Anzeige = QLabel("Name:")
+        Name_Anzeige.setFont(QFont("Arial", 12))
+        Passwort_Anzeige = QLabel("Passwort:")
+        Passwort_Anzeige.setFont(QFont("Arial", 12))
+
+        self.Name_Edit = QLineEdit()
+        self.Name_Edit.setPlaceholderText("Vorname_Nachname")
+        self.Name_Edit.setFont(QFont("Arial", 12))
+        self.Passwort_Edit = QLineEdit()
+        self.Passwort_Edit.setPlaceholderText("Passwort")
+        self.Passwort_Edit.setFont(QFont("Arial", 12))
+
+        self.Bestaetigen_Knopf = QPushButton("bestätigen")
+        self.Bestaetigen_Knopf.clicked.connect(self.login)
+        self.Bestaetigen_Knopf.setFont(QFont("Arial", 14))
+        self.Bestaetigen_Knopf.setStyleSheet("background-color: lightblue")
+
+        Form.addRow(Name_Anzeige, self.Name_Edit)
+        Form.addRow(Passwort_Anzeige, self.Passwort_Edit)
+        VBox.addWidget(Titel_Anzeige, alignment=Qt.AlignmentFlag.AlignCenter)
+        VBox.addWidget(Hinweis_Anzeige)
+        VBox.addLayout(Form)
+        VBox.addWidget(self.Bestaetigen_Knopf, alignment=Qt.AlignmentFlag.AlignCenter)
+        self.setLayout(VBox)
+
+    def datenLaden(self):
+        db = QSqlDatabase.addDatabase("QSQLITE", "Verbindung_1")
+        db.setDatabaseName("Datenbank.db")
+        db.open()
+
+        self.query = QSqlQuery(db)
+
+    def login(self):
+        auslese = "SELECT * FROM Nutzer WHERE NutzerName = '"+self.Name_Edit.text()+"'"
+        #print(auslese)
+        self.query.exec(auslese)
+
+        if self.query.next():
+            if self.Passwort_Edit.text() == self.query.value(2):
+                #print("Passwort angenommen")
+                MainWindow.showFullScreen()
+                self.close()
+        else:
+            QMessageBox.warning(self, "Fehler", "Das Passwort oder der Name ist falsch geschrieben.")
+            self.Name_Edit.clear()
+            self.Passwort_Edit.clear()
+
+
 if __name__ == '__main__':
     app = QApplication(sys.argv)
-    window = MainWindow()
+    Window = LoginWindow()
+    MainWindow = MainWindow()
     sys.exit(app.exec())

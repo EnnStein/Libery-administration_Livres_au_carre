@@ -37,7 +37,6 @@ class LoginWindow(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.datenLaden()
         self.initializeUI()
 
     def initializeUI(self):
@@ -79,20 +78,13 @@ class LoginWindow(QWidget):
         VBox.addWidget(self.Bestaetigen_Knopf, alignment=Qt.AlignmentFlag.AlignCenter)
         self.setLayout(VBox)
 
-    def datenLaden(self):
-        db = QSqlDatabase.addDatabase("QSQLITE", "Verbindung_1")
-        db.setDatabaseName("Datenbank.db")
-        db.open()
-
-        self.query = QSqlQuery(db)
-
     def login(self):
         auslese = "SELECT * FROM Nutzer WHERE NutzerName = '"+self.Name_Edit.text()+"'"
         #print(auslese)
-        self.query.exec(auslese)
+        MainWindow.query.exec(auslese)
 
-        if self.query.next():
-            if self.Passwort_Edit.text() == self.query.value(2):
+        if MainWindow.query.next():
+            if self.Passwort_Edit.text() == MainWindow.query.value(2):
                 #print("Passwort angenommen")
                 MainWindow.showFullScreen()
                 self.close()
@@ -864,8 +856,9 @@ class MainWindow(QMainWindow):
             neues_datum = neues_datum.addMonths(1)
             neues_datum = neues_datum.toString("dd.MM.yyyy")
             laenger = "UPDATE Ausgeliehen SET DatumRückgabe = '"+neues_datum+"' WHERE AusleihID = "+str(ausleih_id)
-            print(laenger)
-            self.query.exec(laenger)
+            #print(laenger)
+            if self.query.exec(laenger):
+                QMessageBox.information(self, "Buch verlängert", "Das Buch konnte erfolgreich verlängert werden.")
             self.abgabeSuchen()
 
     def abgeben(self, knopf):
@@ -876,7 +869,10 @@ class MainWindow(QMainWindow):
             ausleih_id = a.text()
             loeschen = "DELETE FROM Ausgeliehen WHERE AusleihID = "+str(ausleih_id)
             #print(loeschen)
-            self.query.exec(loeschen)
+            if self.query.exec(loeschen):
+                QMessageBox.information(self, "Buch abgegeben", "Das Buch konnte erfolgreich zurückgegeben werden.")
+                self.Abgabe_BuchID_Edit.clear()
+                self.Abgabe_KundenID_Edit.clear()
             self.abgabeSuchen()
 
     def ansehen(self):
@@ -1123,7 +1119,7 @@ class MainWindow(QMainWindow):
         self.Schriftart = self.Schriftart_cb.currentText()
 
     def datenLaden(self):
-        db = QSqlDatabase.addDatabase("QSQLITE", "Verbindung_2")
+        db = QSqlDatabase.addDatabase("QSQLITE")
         db.setDatabaseName("Datenbank.db")
         db.open()
 
@@ -1182,6 +1178,6 @@ class Buch(QWidget):
 
 if __name__ == '__main__':
     app = QApplication(sys.argv)
-    Window = LoginWindow()
     MainWindow = MainWindow()
+    Window = LoginWindow()
     sys.exit(app.exec())

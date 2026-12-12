@@ -190,7 +190,7 @@ class MainWindow(QMainWindow):
 
         Abgabe_VBox = QVBoxLayout()
 
-        self.Abgabe_Anzeige = QLabel("Abgabe")
+        self.Abgabe_Anzeige = QLabel("Abgabe & Verlängern")
         self.Abgabe_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse*4))
         self.Abgabe_Anzeige.setAlignment(Qt.AlignmentFlag.AlignHCenter)
 
@@ -252,6 +252,9 @@ class MainWindow(QMainWindow):
         self.Abgeben_Anzeige = QLabel("abgeben")
         self.Abgeben_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse))
 
+        self.Verlaengern_Anzeige = QLabel("verlängern")
+        self.Verlaengern_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse))
+
         self.Abgabe_Treffer_Tabelle = QGridLayout()
         self.Abgabe_Treffer_Tabelle.addWidget(self.Abgabe_AusleihID_Anzeige, 0, 0)
         self.Abgabe_Treffer_Tabelle.addWidget(self.Abgabe_BuchID_Anzeige, 0, 1)
@@ -260,6 +263,7 @@ class MainWindow(QMainWindow):
         self.Abgabe_Treffer_Tabelle.addWidget(self.Abgabe_Kunde_Name_Anzeige, 0, 4)
         self.Abgabe_Treffer_Tabelle.addWidget(self.Faelligkeit_Anzeige, 0, 5)
         self.Abgabe_Treffer_Tabelle.addWidget(self.Abgeben_Anzeige, 0, 6)
+        self.Abgabe_Treffer_Tabelle.addWidget(self.Verlaengern_Anzeige, 0, 7)
 
         Abgabe_Treffer_VBox = QVBoxLayout()
         Abgabe_Treffer_VBox.addWidget(self.Abgabe_Treffer_Anzeige)
@@ -725,6 +729,9 @@ class MainWindow(QMainWindow):
         if not self.query.exec(eintrag):
             print(self.query.lastError().text())
 
+    def verlaengern(self):
+        self.stacked.setCurrentWidget(self.Abgabe_Container)
+
     def zurueckgeben(self):
         self.stacked.setCurrentWidget(self.Abgabe_Container)
 
@@ -812,6 +819,7 @@ class MainWindow(QMainWindow):
                 self.Abgabe_Treffer_Tabelle.addWidget(QLabel(str(Kunden_Name[index])), y, 4)
                 self.Abgabe_Treffer_Tabelle.addWidget(QLabel(str(Datum[index])), y, 5)
                 self.Abgabe_Treffer_Tabelle.addWidget(QPushButton("abgeben"), y, 6)
+                self.Abgabe_Treffer_Tabelle.addWidget(QPushButton("verlänger"), y, 7)
 
                 y += 1
             
@@ -832,6 +840,28 @@ class MainWindow(QMainWindow):
                     widget.clicked.connect(lambda checked=False, knopf=widget:self.abgeben(knopf))
                 else:
                     widget.setFont(QFont(self.Schriftart, self.Schriftgroesse))
+
+                if column == 7 and row != 0:
+                    widget.setFont(QFont(MainWindow.Schriftart, MainWindow.Schriftgroesse))
+                    widget.setStyleSheet("background-color: lightblue")
+                    widget.setFixedWidth(140)
+                    widget.clicked.connect(lambda checked=False, knopf=widget:self.buchVerlaengern(knopf))
+                else:
+                    widget.setFont(QFont(self.Schriftart, self.Schriftgroesse))
+
+    def buchVerlaengern(self):
+        index = self.Abgabe_Treffer_Tabelle.indexOf(knopf)
+        if index != -1:
+            row, column, row_span, column_span = self.Abgabe_Treffer_Tabelle.getItemPosition(index)
+            a = widget_at(self.Abgabe_Treffer_Tabelle, row, 0)
+            ausleih_id = a.text()
+            neues_datum = QDate.currentDate()
+            neues_datum = neues_datum.addMonths(1)
+            neues_datum.toString("dd.MM.yyyy")
+            laenger = "UPDATE Ausgeliehen SET RückgabeDatum = "+neues_datum+"WHERE AusleihID = "+str(ausleih_id)
+            #print(laenger)
+            self.query.exec(laenger)
+            self.abgabeSuchen()
 
     def abgeben(self, knopf):
         index = self.Abgabe_Treffer_Tabelle.indexOf(knopf)

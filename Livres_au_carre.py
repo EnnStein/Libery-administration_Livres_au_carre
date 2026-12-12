@@ -613,6 +613,9 @@ class MainWindow(QMainWindow):
         self.Ausleih_Act = QAction("ausleihen")
         self.Ausleih_Act.triggered.connect(self.neueAusleihe)
 
+        self.Verlaengern_Act = QAction("verlängern")
+        self.Verlaengern_Act.triggered.connect(self.verlaengern)
+
         self.Rueckgabe_Act = QAction("zurückgeben")
         self.Rueckgabe_Act.triggered.connect(self.zurueckgeben)
         
@@ -655,6 +658,7 @@ class MainWindow(QMainWindow):
 
         Operatoren = self.menuBar().addMenu("Operatoren")
         Operatoren.addAction(self.Ausleih_Act)
+        Operatoren.addAction(self.Verlaengern_Act)
         Operatoren.addAction(self.Rueckgabe_Act)
         Operatoren.addAction(self.Ablauf_Pruefen_Act)
 
@@ -682,6 +686,7 @@ class MainWindow(QMainWindow):
         self.addToolBar(toolbar)
 
         toolbar.addAction(self.Ausleih_Act)
+        toolbar.addAction(self.Verlaengern_Act)
         toolbar.addAction(self.Rueckgabe_Act)
         toolbar.addAction(self.Suchen_Act)
         toolbar.addAction(self.Neuer_Kunde_Act)
@@ -819,7 +824,7 @@ class MainWindow(QMainWindow):
                 self.Abgabe_Treffer_Tabelle.addWidget(QLabel(str(Kunden_Name[index])), y, 4)
                 self.Abgabe_Treffer_Tabelle.addWidget(QLabel(str(Datum[index])), y, 5)
                 self.Abgabe_Treffer_Tabelle.addWidget(QPushButton("abgeben"), y, 6)
-                self.Abgabe_Treffer_Tabelle.addWidget(QPushButton("verlänger"), y, 7)
+                self.Abgabe_Treffer_Tabelle.addWidget(QPushButton("verlängern"), y, 7)
 
                 y += 1
             
@@ -849,7 +854,7 @@ class MainWindow(QMainWindow):
                 else:
                     widget.setFont(QFont(self.Schriftart, self.Schriftgroesse))
 
-    def buchVerlaengern(self):
+    def buchVerlaengern(self, knopf):
         index = self.Abgabe_Treffer_Tabelle.indexOf(knopf)
         if index != -1:
             row, column, row_span, column_span = self.Abgabe_Treffer_Tabelle.getItemPosition(index)
@@ -857,9 +862,9 @@ class MainWindow(QMainWindow):
             ausleih_id = a.text()
             neues_datum = QDate.currentDate()
             neues_datum = neues_datum.addMonths(1)
-            neues_datum.toString("dd.MM.yyyy")
-            laenger = "UPDATE Ausgeliehen SET RückgabeDatum = "+neues_datum+"WHERE AusleihID = "+str(ausleih_id)
-            #print(laenger)
+            neues_datum = neues_datum.toString("dd.MM.yyyy")
+            laenger = "UPDATE Ausgeliehen SET DatumRückgabe = '"+neues_datum+"' WHERE AusleihID = "+str(ausleih_id)
+            print(laenger)
             self.query.exec(laenger)
             self.abgabeSuchen()
 

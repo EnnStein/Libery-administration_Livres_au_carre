@@ -34,6 +34,7 @@ def grossKlein(Text):
 
 
 class LoginWindow(QWidget):
+    Nutzer = ""
 
     def __init__(self):
         super().__init__()
@@ -87,7 +88,9 @@ class LoginWindow(QWidget):
             if self.Passwort_Edit.text() == MainWindow.query.value(2):
                 #print("Passwort angenommen")
                 MainWindow.showFullScreen()
-                self.close()
+                self.Nutzer = self.Name_Edit.text()
+                #print("Nutzer: ", self.nutzer)
+                self.hide()
         else:
             QMessageBox.warning(self, "Fehler", "Das Passwort oder der Name ist falsch geschrieben.")
             self.Name_Edit.clear()
@@ -96,6 +99,7 @@ class LoginWindow(QWidget):
 class MainWindow(QMainWindow):
     Schriftgroesse = 12
     Schriftart = "Arial"
+    Nutzer = ""
 
     def __init__(self):
         super().__init__()
@@ -559,7 +563,7 @@ class MainWindow(QMainWindow):
 
     def einstellungenErstellen(self):
         Einstell_VBox = QVBoxLayout()
-        self.Einstell_Anzeige = QLabel("Einstellungen")
+        self.Einstell_Anzeige = QLabel("Einstellungen & Nutzer")
         self.Einstell_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse*4))
         self.Einstell_Anzeige.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         Einstell_VBox.addWidget(self.Einstell_Anzeige)
@@ -572,9 +576,9 @@ class MainWindow(QMainWindow):
         self.Schriftgroesse_cb.addItem("groß")
         self.Schriftgroesse_cb.setCurrentIndex(1)
         self.Schriftgroesse_cb.currentIndexChanged.connect(self.schriftgroesseAendern)
-        Schriftgroesse_Form = QFormLayout()
-        Schriftgroesse_Form.addRow(self.Schriftgroesse_Anzeige, self.Schriftgroesse_cb)
-        Einstell_VBox.addLayout(Schriftgroesse_Form)
+        #Schriftgroesse_Form = QFormLayout()
+        #Schriftgroesse_Form.addRow(self.Schriftgroesse_Anzeige, self.Schriftgroesse_cb)
+        #Einstell_VBox.addLayout(Schriftgroesse_Form)
 
         self.Schriftart_Anzeige = QLabel("Schriftart:")
         self.Schriftart_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse))
@@ -583,9 +587,22 @@ class MainWindow(QMainWindow):
         for font in Fonts:
             self.Schriftart_cb.addItem(font)
         self.Schriftart_cb.currentIndexChanged.connect(self.schriftartAendern)
-        Schriftart_Form = QFormLayout()
-        Schriftart_Form.addRow(self.Schriftart_Anzeige, self.Schriftart_cb)
-        Einstell_VBox.addLayout(Schriftart_Form)
+        #Schriftart_Form = QFormLayout()
+        #Schriftart_Form.addRow(self.Schriftart_Anzeige, self.Schriftart_cb)
+        #Einstell_VBox.addLayout(Schriftart_Form)
+
+        #Nutzer
+
+        self.Angemeldet_Anzeige = QLabel()
+        self.Berechtigungen_Anzeige = QLabel()
+
+        self.Neuer_Nutzer_Knopf = QPushButton("neuen Nutzer\nhinzufügen")
+        self.Neuer_Nutzer_Knopf.setFont(QFont(self.Schriftart, self.Schriftgroesse))
+        self.Neuer_Nutzer_Knopf.setStyleSheet("background-color: lightblue")
+
+        Einstell_VBox.addWidget(self.Angemeldet_Anzeige)
+        Einstell_VBox.addWidget(self.Berechtigungen_Anzeige)
+        Einstell_VBox.addWidget(self.Neuer_Nutzer_Knopf, alignment=Qt.AlignmentFlag.AlignCenter)
 
         self.Einstell_Container = QWidget()
         self.Einstell_Container.setLayout(Einstell_VBox)
@@ -1102,6 +1119,20 @@ class MainWindow(QMainWindow):
                 widget.setFont(QFont(self.Schriftart, self.Schriftgroesse))
 
     def einstellen(self):
+        self.getNutzer()
+        angemeldet = "Angemeldt als: " + self.Nutzer
+        self.Angemeldet_Anzeige.setText(angemeldet)
+        self.Angemeldet_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse))
+        auslese = "SELECT NutzerBefugnisse FROM Nutzer WHERE NutzerName = '"+self.Nutzer+"'"
+        self.query.exec(auslese)
+        if self.query.next():
+            rechte = self.query.value(0)
+        else:
+            rechte = "unbekannt"
+        berechtigungen = "Berechtigungen: " + rechte
+        self.Berechtigungen_Anzeige.setText(berechtigungen)
+        self.Berechtigungen_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse))
+
         self.stacked.setCurrentWidget(self.Einstell_Container)
 
     def helfen(self):
@@ -1124,6 +1155,9 @@ class MainWindow(QMainWindow):
         db.open()
 
         self.query = QSqlQuery(db)
+
+    def getNutzer(self):
+        self.Nutzer = Window.Nutzer
 
 class Buch(QWidget):
     def __init__(self):

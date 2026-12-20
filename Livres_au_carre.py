@@ -158,6 +158,115 @@ class MainWindow(QMainWindow):
 
         self.Zentral_Widget.setLayout(self.stacked)
 
+    def createActions(self):
+        # Create actions for File menu
+        self.Fenster_Act = QAction("Fenster-Modus")
+        self.Fenster_Act.setShortcut("Esc")
+        self.Fenster_Act.triggered.connect(self.wechselZuFenster)
+
+        self.Vollbild_Act = QAction("Vollbild-Modus")
+        self.Vollbild_Act.setShortcut("Ctrl+F")
+        self.Vollbild_Act.triggered.connect(self.wechselZuVollbild)
+
+        self.Ausleih_Act = QAction("ausleihen")
+        self.Ausleih_Act.triggered.connect(self.neueAusleihe)
+
+        self.Verlaengern_Act = QAction("verlängern")
+        self.Verlaengern_Act.triggered.connect(self.verlaengern)
+
+        self.Rueckgabe_Act = QAction("zurückgeben")
+        self.Rueckgabe_Act.triggered.connect(self.zurueckgeben)
+        
+        self.Ansehen_Act = QAction("Übersicht")
+        self.Ansehen_Act.triggered.connect(self.ansehen)
+
+        self.Neues_Buch_Act = QAction("neues Buch")
+        self.Neues_Buch_Act.triggered.connect(self.neuesBuch)
+        
+        self.Suchen_Act = QAction("suchen")
+        self.Suchen_Act.setShortcut("Ctrl+S")
+        self.Suchen_Act.triggered.connect(self.suchenStarten)
+
+        self.Kunden_Uebersicht_Act = QAction("Übersicht zeigen")
+        self.Kunden_Uebersicht_Act.triggered.connect(self.kundenUebersicht)
+
+        self.Neuer_Kunde_Act = QAction("neuer Kunde")
+        self.Neuer_Kunde_Act.triggered.connect(self.neuerKunde)
+
+        self.Ablauf_Pruefen_Act = QAction("Fälligkeiten prüfen")
+        self.Ablauf_Pruefen_Act.triggered.connect(self.ablaufPruefen)
+
+        self.Einstell_Act = QAction("Einstellungen öffnen")
+        self.Einstell_Act.triggered.connect(self.einstellen)
+
+        self.Angemeldet_Ansehen_Act = QAction("angemeldeter Nutzer")
+        self.Angemeldet_Ansehen_Act.triggered.connect(self.angemeldetAnsehen)
+
+        self.Neuer_Nutzer_Act = QAction("neuer Nutzer")
+        self.Neuer_Nutzer_Act.triggered.connect(self.neuerNutzer)
+
+        self.Abmelden_Act = QAction("abmelden")
+        self.Abmelden_Act.triggered.connect(self.abmelden)
+
+        self.Hilfe_Act = QAction("Hilfe öffnen")
+        self.Hilfe_Act.triggered.connect(self.helfen)
+
+        self.Beenden_Act = QAction("beenden")
+        self.Beenden_Act.setShortcut("Ctrl+Q")
+        self.Beenden_Act.triggered.connect(self.close)
+
+    def createMenu(self):
+        self.menuBar().setNativeMenuBar(False)
+
+        # Create file menu and add actions 
+        Ansicht = self.menuBar().addMenu("Ansicht")
+        Ansicht.addAction(self.Fenster_Act)
+        Ansicht.addAction(self.Vollbild_Act)
+
+        Operatoren = self.menuBar().addMenu("Operatoren")
+        Operatoren.addAction(self.Ausleih_Act)
+        Operatoren.addAction(self.Verlaengern_Act)
+        Operatoren.addAction(self.Rueckgabe_Act)
+        Operatoren.addAction(self.Ablauf_Pruefen_Act)
+
+        Katalog = self.menuBar().addMenu("Katalog")
+        Katalog.addAction(self.Ansehen_Act)
+        Katalog.addAction(self.Suchen_Act)
+        Katalog.addAction(self.Neues_Buch_Act)
+
+        Kunden = self.menuBar().addMenu("Kunden")
+        Kunden.addAction(self.Kunden_Uebersicht_Act)
+        Kunden.addAction(self.Neuer_Kunde_Act)
+
+        Nutzer = self.menuBar().addMenu("Nutzer")
+        Nutzer.addAction(self.Angemeldet_Ansehen_Act)
+        Nutzer.addAction(self.Neuer_Nutzer_Act)
+        Nutzer.addAction(self.Abmelden_Act)
+
+        Einstellungen = self.menuBar().addMenu("Einstellungen")
+        Einstellungen.addAction(self.Einstell_Act)
+
+        Hilfe = self.menuBar().addMenu("Hilfe")
+        Hilfe.addAction(self.Hilfe_Act)
+
+        Ende = self.menuBar().addMenu("Beenden")
+        Ende.addAction(self.Beenden_Act)
+    
+    def createToolBar(self):
+        toolbar = QToolBar("Werkzeuge")
+        toolbar.setIconSize(QSize(16,16))
+        self.addToolBar(toolbar)
+
+        toolbar.addAction(self.Ausleih_Act)
+        toolbar.addAction(self.Verlaengern_Act)
+        toolbar.addAction(self.Rueckgabe_Act)
+        toolbar.addAction(self.Suchen_Act)
+        toolbar.addAction(self.Neuer_Kunde_Act)
+        toolbar.addAction(self.Neues_Buch_Act)
+        toolbar.addAction(self.Ablauf_Pruefen_Act)
+        toolbar.addAction(self.Abmelden_Act)
+        toolbar.addAction(self.Beenden_Act)
+
     def ausleiheErstellen(self):
         Ausleih_VBox = QVBoxLayout()
         self.Ausleih_Anzeige = QLabel("Ausleihe")
@@ -650,115 +759,6 @@ class MainWindow(QMainWindow):
         self.Nutzer_Container.setLayout(Nutzer_VBox)
 
         return self.Nutzer_Container
-
-    def createActions(self):
-        # Create actions for File menu
-        self.Fenster_Act = QAction("Fenster-Modus")
-        self.Fenster_Act.setShortcut("Esc")
-        self.Fenster_Act.triggered.connect(self.wechselZuFenster)
-
-        self.Vollbild_Act = QAction("Vollbild-Modus")
-        self.Vollbild_Act.setShortcut("Ctrl+F")
-        self.Vollbild_Act.triggered.connect(self.wechselZuVollbild)
-
-        self.Ausleih_Act = QAction("ausleihen")
-        self.Ausleih_Act.triggered.connect(self.neueAusleihe)
-
-        self.Verlaengern_Act = QAction("verlängern")
-        self.Verlaengern_Act.triggered.connect(self.verlaengern)
-
-        self.Rueckgabe_Act = QAction("zurückgeben")
-        self.Rueckgabe_Act.triggered.connect(self.zurueckgeben)
-        
-        self.Ansehen_Act = QAction("Übersicht")
-        self.Ansehen_Act.triggered.connect(self.ansehen)
-
-        self.Neues_Buch_Act = QAction("neues Buch")
-        self.Neues_Buch_Act.triggered.connect(self.neuesBuch)
-        
-        self.Suchen_Act = QAction("suchen")
-        self.Suchen_Act.setShortcut("Ctrl+S")
-        self.Suchen_Act.triggered.connect(self.suchenStarten)
-
-        self.Kunden_Uebersicht_Act = QAction("Übersicht zeigen")
-        self.Kunden_Uebersicht_Act.triggered.connect(self.kundenUebersicht)
-
-        self.Neuer_Kunde_Act = QAction("neuer Kunde")
-        self.Neuer_Kunde_Act.triggered.connect(self.neuerKunde)
-
-        self.Ablauf_Pruefen_Act = QAction("Fälligkeiten prüfen")
-        self.Ablauf_Pruefen_Act.triggered.connect(self.ablaufPruefen)
-
-        self.Einstell_Act = QAction("Einstellungen öffnen")
-        self.Einstell_Act.triggered.connect(self.einstellen)
-
-        self.Angemeldet_Ansehen_Act = QAction("angemeldeter Nutzer")
-        self.Angemeldet_Ansehen_Act.triggered.connect(self.angemeldetAnsehen)
-
-        self.Neuer_Nutzer_Act = QAction("neuer Nutzer")
-        self.Neuer_Nutzer_Act.triggered.connect(self.neuerNutzer)
-
-        self.Abmelden_Act = QAction("abmelden")
-        self.Abmelden_Act.triggered.connect(self.abmelden)
-
-        self.Hilfe_Act = QAction("Hilfe öffnen")
-        self.Hilfe_Act.triggered.connect(self.helfen)
-
-        self.Beenden_Act = QAction("beenden")
-        self.Beenden_Act.setShortcut("Ctrl+Q")
-        self.Beenden_Act.triggered.connect(self.close)
-
-    def createMenu(self):
-        self.menuBar().setNativeMenuBar(False)
-
-        # Create file menu and add actions 
-        Ansicht = self.menuBar().addMenu("Ansicht")
-        Ansicht.addAction(self.Fenster_Act)
-        Ansicht.addAction(self.Vollbild_Act)
-
-        Operatoren = self.menuBar().addMenu("Operatoren")
-        Operatoren.addAction(self.Ausleih_Act)
-        Operatoren.addAction(self.Verlaengern_Act)
-        Operatoren.addAction(self.Rueckgabe_Act)
-        Operatoren.addAction(self.Ablauf_Pruefen_Act)
-
-        Katalog = self.menuBar().addMenu("Katalog")
-        Katalog.addAction(self.Ansehen_Act)
-        Katalog.addAction(self.Suchen_Act)
-        Katalog.addAction(self.Neues_Buch_Act)
-
-        Kunden = self.menuBar().addMenu("Kunden")
-        Kunden.addAction(self.Kunden_Uebersicht_Act)
-        Kunden.addAction(self.Neuer_Kunde_Act)
-
-        Nutzer = self.menuBar().addMenu("Nutzer")
-        Nutzer.addAction(self.Angemeldet_Ansehen_Act)
-        Nutzer.addAction(self.Neuer_Nutzer_Act)
-        Nutzer.addAction(self.Abmelden_Act)
-
-        Einstellungen = self.menuBar().addMenu("Einstellungen")
-        Einstellungen.addAction(self.Einstell_Act)
-
-        Hilfe = self.menuBar().addMenu("Hilfe")
-        Hilfe.addAction(self.Hilfe_Act)
-
-        Ende = self.menuBar().addMenu("Beenden")
-        Ende.addAction(self.Beenden_Act)
-    
-    def createToolBar(self):
-        toolbar = QToolBar("Werkzeuge")
-        toolbar.setIconSize(QSize(16,16))
-        self.addToolBar(toolbar)
-
-        toolbar.addAction(self.Ausleih_Act)
-        toolbar.addAction(self.Verlaengern_Act)
-        toolbar.addAction(self.Rueckgabe_Act)
-        toolbar.addAction(self.Suchen_Act)
-        toolbar.addAction(self.Neuer_Kunde_Act)
-        toolbar.addAction(self.Neues_Buch_Act)
-        toolbar.addAction(self.Ablauf_Pruefen_Act)
-        toolbar.addAction(self.Abmelden_Act)
-        toolbar.addAction(self.Beenden_Act)
 
     def wechselZuFenster(self):
         self.showNormal()

@@ -757,6 +757,7 @@ class MainWindow(QMainWindow):
         toolbar.addAction(self.Neuer_Kunde_Act)
         toolbar.addAction(self.Neues_Buch_Act)
         toolbar.addAction(self.Ablauf_Pruefen_Act)
+        toolbar.addAction(self.Abmelden_Act)
         toolbar.addAction(self.Beenden_Act)
 
     def wechselZuFenster(self):
@@ -1212,6 +1213,7 @@ class MainWindow(QMainWindow):
     def abmelden(self):
         self.hide()
         Window.show()
+        Window.Name_Edit.setFocus()
 
     def datenLaden(self):
         db = QSqlDatabase.addDatabase("QSQLITE")

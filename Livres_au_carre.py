@@ -619,11 +619,11 @@ class MainWindow(QMainWindow):
         Nutzer_VBox.addLayout(self.Nutzer_Stacked)
 
         #angemeldeten Nutzer anzeigen
-        Angemeldet_Nutzer_VBox = QVBoxlayout()
+        Angemeldet_Nutzer_VBox = QVBoxLayout()
 
         self.Angemeldet_Anzeige = QLabel("angemeldeter Nutzer")
         self.Angemeldet_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse*2))
-        self.Angemedlet_Anzeige.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        self.Angemeldet_Anzeige.setAlignment(Qt.AlignmentFlag.AlignHCenter)
 
         self.Angemeldet_Name_Anzeige = QLabel()
         self.Angemeldet_Berechtigungen_Anzeige = QLabel()
@@ -635,7 +635,6 @@ class MainWindow(QMainWindow):
         Angemeldet_Nutzer_VBox.addWidget(self.Angemeldet_Anzeige)
         Angemeldet_Nutzer_VBox.addWidget(self.Angemeldet_Name_Anzeige)
         Angemeldet_Nutzer_VBox.addWidget(self.Angemeldet_Berechtigungen_Anzeige)
-        Angemeldet_Nutzer_VBox.addWidget(self.Neuer_Nutzer_Knopf, alignment=Qt.AlignmentFlag.AlignCenter)
 
         self.Angemeldet_Nutzer_Container = QWidget()
         self.Angemeldet_Nutzer_Container.setLayout(Angemeldet_Nutzer_VBox)
@@ -647,7 +646,8 @@ class MainWindow(QMainWindow):
         self.Neuer_Nutzer_Knopf.setFont(QFont(self.Schriftart, self.Schriftgroesse))
         self.Neuer_Nutzer_Knopf.setStyleSheet("background-color: lightblue")
 
-        self.Nutzer_Container.setLayout(self.Nutzer_VBox)
+        self.Nutzer_Container = QWidget()
+        self.Nutzer_Container.setLayout(Nutzer_VBox)
 
         return self.Nutzer_Container
 
@@ -730,6 +730,11 @@ class MainWindow(QMainWindow):
         Kunden = self.menuBar().addMenu("Kunden")
         Kunden.addAction(self.Kunden_Uebersicht_Act)
         Kunden.addAction(self.Neuer_Kunde_Act)
+
+        Nutzer = self.menuBar().addMenu("Nutzer")
+        Nutzer.addAction(self.Angemeldet_Ansehen_Act)
+        Nutzer.addAction(self.Neuer_Nutzer_Act)
+        Nutzer.addAction(self.Abmelden_Act)
 
         Einstellungen = self.menuBar().addMenu("Einstellungen")
         Einstellungen.addAction(self.Einstell_Act)
@@ -1182,9 +1187,9 @@ class MainWindow(QMainWindow):
         self.Angemeldet_Berechtigungen_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse))
 
         self.stacked.setCurrentWidget(self.Nutzer_Container)
-        self.Nutzer_Stacked.setCurrentWidet(self.Angemeldet_Container)
+        self.Nutzer_Stacked.setCurrentWidget(self.Angemeldet_Nutzer_Container)
 
-    def neuerNutzerErstellen(self):
+    def neuerNutzer(self):
         if self.Rechte == "Administrator":
             print()
         else:

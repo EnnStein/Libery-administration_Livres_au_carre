@@ -90,7 +90,13 @@ class LoginWindow(QWidget):
                 MainWindow.showFullScreen()
                 self.Nutzer = self.Name_Edit.text()
                 #print("Nutzer: ", self.nutzer)
+                MainWindow.getNutzer()
                 self.hide()
+                self.Name_Edit.clear()
+                self.Name_Edit.setPlaceholderText("Vorname_Nachname")
+                self.Passwort_Edit.clear()
+                self.Passwort_Edit.setPlaceholderText("Passwort")
+
         else:
             QMessageBox.warning(self, "Fehler", "Das Passwort oder der Name ist falsch geschrieben.")
             self.Name_Edit.clear()
@@ -100,6 +106,7 @@ class MainWindow(QMainWindow):
     Schriftgroesse = 12
     Schriftart = "Arial"
     Nutzer = ""
+    Rechte = ""
 
     def __init__(self):
         super().__init__()
@@ -133,6 +140,8 @@ class MainWindow(QMainWindow):
 
         Einstell_Container = self.einstellungenErstellen()
 
+        Nutzer_Container = self.nutzerErstellen()
+
         Hilfe_Container = self.hilfeErstellen()
 
         self.stacked = QStackedLayout()
@@ -143,6 +152,7 @@ class MainWindow(QMainWindow):
         self.stacked.addWidget(Katalog_Container)
         self.stacked.addWidget(Kunden_Container)
         self.stacked.addWidget(Einstell_Container)
+        self.stacked.addWidget(Nutzer_Container)
         self.stacked.addWidget(Hilfe_Container)
         self.stacked.setCurrentIndex(0)
 
@@ -563,51 +573,83 @@ class MainWindow(QMainWindow):
 
     def einstellungenErstellen(self):
         Einstell_VBox = QVBoxLayout()
-        self.Einstell_Anzeige = QLabel("Einstellungen & Nutzer")
+        self.Einstell_Anzeige = QLabel("Einstellungen")
         self.Einstell_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse*4))
         self.Einstell_Anzeige.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         Einstell_VBox.addWidget(self.Einstell_Anzeige)
 
         self.Schriftgroesse_Anzeige = QLabel("Schriftgröße:")
         self.Schriftgroesse_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse))
-        self.Schriftgroesse_cb = QComboBox()
-        self.Schriftgroesse_cb.addItem("klein")
-        self.Schriftgroesse_cb.addItem("mittel")
-        self.Schriftgroesse_cb.addItem("groß")
-        self.Schriftgroesse_cb.setCurrentIndex(1)
-        self.Schriftgroesse_cb.currentIndexChanged.connect(self.schriftgroesseAendern)
+        #self.Schriftgroesse_cb = QComboBox()
+        #self.Schriftgroesse_cb.addItem("klein")
+        #self.Schriftgroesse_cb.addItem("mittel")
+        #self.Schriftgroesse_cb.addItem("groß")
+        #self.Schriftgroesse_cb.setCurrentIndex(1)
+        #self.Schriftgroesse_cb.currentIndexChanged.connect(self.schriftgroesseAendern)
         #Schriftgroesse_Form = QFormLayout()
         #Schriftgroesse_Form.addRow(self.Schriftgroesse_Anzeige, self.Schriftgroesse_cb)
         #Einstell_VBox.addLayout(Schriftgroesse_Form)
 
         self.Schriftart_Anzeige = QLabel("Schriftart:")
         self.Schriftart_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse))
-        self.Schriftart_cb = QComboBox()
-        Fonts = ["Arial","Agency FB","Alef","Algerian","Amiri","Bahnschrift","Baskerville Old Face","Bauhaus 93","Bell MT","Nirmala UI"]
-        for font in Fonts:
-            self.Schriftart_cb.addItem(font)
-        self.Schriftart_cb.currentIndexChanged.connect(self.schriftartAendern)
+        #self.Schriftart_cb = QComboBox()
+        #Fonts = ["Arial","Agency FB","Alef","Algerian","Amiri","Bahnschrift","Baskerville Old Face","Bauhaus 93","Bell MT","Nirmala UI"]
+        #for font in Fonts:
+            #self.Schriftart_cb.addItem(font)
+        #self.Schriftart_cb.currentIndexChanged.connect(self.schriftartAendern)
         #Schriftart_Form = QFormLayout()
         #Schriftart_Form.addRow(self.Schriftart_Anzeige, self.Schriftart_cb)
         #Einstell_VBox.addLayout(Schriftart_Form)
-
-        #Nutzer
-
-        self.Angemeldet_Anzeige = QLabel()
-        self.Berechtigungen_Anzeige = QLabel()
-
-        self.Neuer_Nutzer_Knopf = QPushButton("neuen Nutzer\nhinzufügen")
-        self.Neuer_Nutzer_Knopf.setFont(QFont(self.Schriftart, self.Schriftgroesse))
-        self.Neuer_Nutzer_Knopf.setStyleSheet("background-color: lightblue")
-
-        Einstell_VBox.addWidget(self.Angemeldet_Anzeige)
-        Einstell_VBox.addWidget(self.Berechtigungen_Anzeige)
-        Einstell_VBox.addWidget(self.Neuer_Nutzer_Knopf, alignment=Qt.AlignmentFlag.AlignCenter)
 
         self.Einstell_Container = QWidget()
         self.Einstell_Container.setLayout(Einstell_VBox)
 
         return self.Einstell_Container
+
+    def nutzerErstellen(self):
+        Nutzer_VBox = QVBoxLayout()
+        self.Nutzer_Stacked = QStackedLayout()
+
+        self.Nutzer_Anzeige = QLabel("Nutzer")
+        self.Nutzer_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse*4))
+        self.Nutzer_Anzeige.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        Nutzer_VBox.addWidget(self.Nutzer_Anzeige, alignment=Qt.AlignmentFlag.AlignTop)
+
+        Nutzer_VBox.addWidget(self.Nutzer_Anzeige)
+        Nutzer_VBox.addLayout(self.Nutzer_Stacked)
+
+        #angemeldeten Nutzer anzeigen
+        Angemeldet_Nutzer_VBox = QVBoxlayout()
+
+        self.Angemeldet_Anzeige = QLabel("angemeldeter Nutzer")
+        self.Angemeldet_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse*2))
+        self.Angemedlet_Anzeige.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+
+        self.Angemeldet_Name_Anzeige = QLabel()
+        self.Angemeldet_Berechtigungen_Anzeige = QLabel()
+
+        self.Abmelden_Knopf = QPushButton("abmelden")
+        self.Abmelden_Knopf.setFont(QFont(self.Schriftart, self.Schriftgroesse))
+        self.Abmelden_Knopf.setStyleSheet("background-color: lightblue")
+
+        Angemeldet_Nutzer_VBox.addWidget(self.Angemeldet_Anzeige)
+        Angemeldet_Nutzer_VBox.addWidget(self.Angemeldet_Name_Anzeige)
+        Angemeldet_Nutzer_VBox.addWidget(self.Angemeldet_Berechtigungen_Anzeige)
+        Angemeldet_Nutzer_VBox.addWidget(self.Neuer_Nutzer_Knopf, alignment=Qt.AlignmentFlag.AlignCenter)
+
+        self.Angemeldet_Nutzer_Container = QWidget()
+        self.Angemeldet_Nutzer_Container.setLayout(Angemeldet_Nutzer_VBox)
+        self.Nutzer_Stacked.addWidget(self.Angemeldet_Nutzer_Container)
+
+        #neuen Nutzer hinzufügen
+
+        self.Neuer_Nutzer_Knopf = QPushButton("neuen Nutzer\nhinzufügen")
+        self.Neuer_Nutzer_Knopf.setFont(QFont(self.Schriftart, self.Schriftgroesse))
+        self.Neuer_Nutzer_Knopf.setStyleSheet("background-color: lightblue")
+
+        self.Nutzer_Container.setLayout(self.Nutzer_VBox)
+
+        return self.Nutzer_Container
 
     def createActions(self):
         # Create actions for File menu
@@ -649,6 +691,15 @@ class MainWindow(QMainWindow):
 
         self.Einstell_Act = QAction("Einstellungen öffnen")
         self.Einstell_Act.triggered.connect(self.einstellen)
+
+        self.Angemeldet_Ansehen_Act = QAction("angemeldeter Nutzer")
+        self.Angemeldet_Ansehen_Act.triggered.connect(self.angemeldetAnsehen)
+
+        self.Neuer_Nutzer_Act = QAction("neuer Nutzer")
+        self.Neuer_Nutzer_Act.triggered.connect(self.neuerNutzer)
+
+        self.Abmelden_Act = QAction("abmelden")
+        self.Abmelden_Act.triggered.connect(self.abmelden)
 
         self.Hilfe_Act = QAction("Hilfe öffnen")
         self.Hilfe_Act.triggered.connect(self.helfen)
@@ -1119,21 +1170,25 @@ class MainWindow(QMainWindow):
                 widget.setFont(QFont(self.Schriftart, self.Schriftgroesse))
 
     def einstellen(self):
-        self.getNutzer()
-        angemeldet = "Angemeldt als: " + self.Nutzer
-        self.Angemeldet_Anzeige.setText(angemeldet)
-        self.Angemeldet_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse))
-        auslese = "SELECT NutzerBefugnisse FROM Nutzer WHERE NutzerName = '"+self.Nutzer+"'"
-        self.query.exec(auslese)
-        if self.query.next():
-            rechte = self.query.value(0)
-        else:
-            rechte = "unbekannt"
-        berechtigungen = "Berechtigungen: " + rechte
-        self.Berechtigungen_Anzeige.setText(berechtigungen)
-        self.Berechtigungen_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse))
-
         self.stacked.setCurrentWidget(self.Einstell_Container)
+
+    def angemeldetAnsehen(self):
+        angemeldet = "Angemeldt als: " + self.Nutzer
+        self.Angemeldet_Name_Anzeige.setText(angemeldet)
+        self.Angemeldet_Name_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse))
+        
+        berechtigungen = "Berechtigungen: " + self.Rechte
+        self.Angemeldet_Berechtigungen_Anzeige.setText(berechtigungen)
+        self.Angemeldet_Berechtigungen_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse))
+
+        self.stacked.setCurrentWidget(self.Nutzer_Container)
+        self.Nutzer_Stacked.setCurrentWidet(self.Angemeldet_Container)
+
+    def neuerNutzerErstellen(self):
+        if self.Rechte == "Administrator":
+            print()
+        else:
+            QMessage.warning(self, "Fehlende Rechte!", "Dem angemeldetem Konto fehlen die Berechtigungen, um ein neues Konto einzurichten.")
 
     def helfen(self):
         self.stacked.setCurrentWidget(self.Hilfe_Container)
@@ -1148,6 +1203,10 @@ class MainWindow(QMainWindow):
 
     def schriftartAendern(self):
         self.Schriftart = self.Schriftart_cb.currentText()
+    
+    def abmelden(self):
+        self.hide()
+        Window.show()
 
     def datenLaden(self):
         db = QSqlDatabase.addDatabase("QSQLITE")
@@ -1158,6 +1217,12 @@ class MainWindow(QMainWindow):
 
     def getNutzer(self):
         self.Nutzer = Window.Nutzer
+        auslese = "SELECT NutzerBefugnisse FROM Nutzer WHERE NutzerName = '"+self.Nutzer+"'"
+        self.query.exec(auslese)
+        if self.query.next():
+            self.Rechte = self.query.value(0)
+        else:
+            self.Rechte = "unbekannt"
 
 class Buch(QWidget):
     def __init__(self):

@@ -96,6 +96,13 @@ class LoginWindow(QWidget):
                 self.Name_Edit.setPlaceholderText("Vorname_Nachname")
                 self.Passwort_Edit.clear()
                 self.Passwort_Edit.setPlaceholderText("Passwort")
+            
+            else:
+                QMessageBox.warning(self, "Fehler", "Das Passwort oder der Name ist falsch geschrieben.")
+                self.Name_Edit.clear()
+                self.Name_Edit.setPlaceholderText("Vorname_Nachname")
+                self.Passwort_Edit.clear()
+                self.Passwort_Edit.setPlaceholderText("Passwort")
 
         else:
             QMessageBox.warning(self, "Fehler", "Das Passwort oder der Name ist falsch geschrieben.")
@@ -187,7 +194,7 @@ class MainWindow(QMainWindow):
         self.Suchen_Act.setShortcut("Ctrl+S")
         self.Suchen_Act.triggered.connect(self.suchenStarten)
 
-        self.Kunden_Uebersicht_Act = QAction("Übersicht zeigen")
+        self.Kunden_Uebersicht_Act = QAction("Übersicht")
         self.Kunden_Uebersicht_Act.triggered.connect(self.kundenUebersicht)
 
         self.Neuer_Kunde_Act = QAction("neuer Kunde")
@@ -201,6 +208,9 @@ class MainWindow(QMainWindow):
 
         self.Angemeldet_Ansehen_Act = QAction("angemeldeter Nutzer")
         self.Angemeldet_Ansehen_Act.triggered.connect(self.angemeldetAnsehen)
+
+        self.Nutzer_Uebersicht_Act = QAction("Übersicht")
+        self.Nutzer_Uebersicht_Act.triggered.connect(self.nutzerAnsehen)
 
         self.Neuer_Nutzer_Act = QAction("neuer Nutzer")
         self.Neuer_Nutzer_Act.triggered.connect(self.neuerNutzer)
@@ -240,6 +250,7 @@ class MainWindow(QMainWindow):
 
         Nutzer = self.menuBar().addMenu("Nutzer")
         Nutzer.addAction(self.Angemeldet_Ansehen_Act)
+        Nutzer.addAction(self.Nutzer_Uebersicht_Act)
         Nutzer.addAction(self.Neuer_Nutzer_Act)
         Nutzer.addAction(self.Abmelden_Act)
 
@@ -727,7 +738,18 @@ class MainWindow(QMainWindow):
         self.Nutzer_Anzeige.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         Nutzer_VBox.addWidget(self.Nutzer_Anzeige, alignment=Qt.AlignmentFlag.AlignTop)
 
+        Nutzer_Modell = QSqlTableModel()
+        Nutzer_Modell.setTable("Nutzer")
+        Nutzer_Modell.select()
+        self.Nutzer_Tabelle = QTableView()
+        self.Nutzer_Tabelle.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers) #deaktiviert Bearbeitung
+        self.Nutzer_Tabelle.setFont(QFont(self.Schriftart, self.Schriftgroesse))
+        self.Nutzer_Tabelle.setModel(Nutzer_Modell)
+        self.Nutzer_Tabelle.resizeColumnsToContents()
+        self.Nutzer_Tabelle.resizeRowsToContents()
+
         Nutzer_VBox.addWidget(self.Nutzer_Anzeige)
+        Nutzer_VBox.addWidget(self.Nutzer_Tabelle)
 
         self.Alle_Nutzer_Container = QWidget()
         self.Alle_Nutzer_Container.setLayout(Nutzer_VBox)
@@ -780,7 +802,7 @@ class MainWindow(QMainWindow):
         self.Neuer_Nutzer_Passwort_Edit.setFont(QFont(self.Schriftart, self.Schriftgroesse))
 
         self.Neuer_Nutzer_Rechte_CB = QComboBox()
-        self.Neuer_Nutzer_Rechte_CB.addItems(["Hilskraft","Administrator"])
+        self.Neuer_Nutzer_Rechte_CB.addItems(["Hilfskraft","Administrator"])
         self.Neuer_Nutzer_Rechte_CB.setFont(QFont(self.Schriftart, self.Schriftgroesse))
 
         self.Neuer_Nutzer_Knopf = QPushButton("neuen Nutzer\nhinzufügen")
@@ -1224,6 +1246,14 @@ class MainWindow(QMainWindow):
     def einstellen(self):
         self.stacked.setCurrentWidget(self.Einstell_Container)
 
+    def nutzerAnsehen(self):
+        if self.Rechte == "Administrator":
+            self.stacked.setCurrentWidget(self.Nutzer_Container)
+            self.Nutzer_Stacked.setCurrentIndex(0)
+
+        else:
+            QMessageBox.warning(self, "Fehlende Rechte!", "Dem angemeldetem Konto fehlen die Berechtigungen, um alle Nutzerkonten einzusehen.")
+
     def angemeldetAnsehen(self):
         angemeldet = "Angemeldt als: " + self.Nutzer
         self.Angemeldet_Name_Anzeige.setText(angemeldet)
@@ -1237,23 +1267,28 @@ class MainWindow(QMainWindow):
         self.Nutzer_Stacked.setCurrentWidget(self.Angemeldet_Nutzer_Container)
 
     def neuerNutzer(self):
-        self.Neuer_Nutzer_Name_Edit.setFocus()
-        self.stacked.setCurrentWidget(self.Nutzer_Container)
-        self.Nutzer_Stacked.setCurrentWidget(self.Neuer_Nutzer_Container)
+        if self.Rechte == "Administrator":
+            self.Neuer_Nutzer_Name_Edit.setFocus()
+            self.stacked.setCurrentWidget(self.Nutzer_Container)
+            self.Nutzer_Stacked.setCurrentWidget(self.Neuer_Nutzer_Container)
+        
+        else:
+            QMessageBox.warning(self, "Fehlende Rechte!", "Dem angemeldetem Konto fehlen die Berechtigungen, um ein neues Konto einzurichten.")
 
     def nutzerEinfuegen(self):
-        if self.Rechte == "Administrator":
-            eintrag = "INSERT INTO Nutzer (NutzerName, NutzerPasswort, NutzerBefugnisse) VALUES("
+        eintrag = "INSERT INTO Nutzer (NutzerName, NutzerPasswort, NutzerBefugnisse) VALUES("
 
-            name = self.Neuer_Nutzer_Name_Edit.text()
-            passwort = self.Neuer_Nutzer_Passwort_Edit.text()
-            befugnisse = self.Neuer_Nutzer_Rechte_CB.currentText()
+        name = self.Neuer_Nutzer_Name_Edit.text()
+        passwort = self.Neuer_Nutzer_Passwort_Edit.text()
+        befugnisse = self.Neuer_Nutzer_Rechte_CB.currentText()
+
+        if name != "" and passwort != "" and befugnisse != "":
 
             eintrag += "'"+name+"' ,"+"'"+passwort+"' ,"+"'"+befugnisse+"'"+")"
             self.query.exec(eintrag)
 
         else:
-            QMessage.warning(self, "Fehlende Rechte!", "Dem angemeldetem Konto fehlen die Berechtigungen, um ein neues Konto einzurichten.")
+            QMessageBox.warning(self, "Fehlende Eingaben!", "Es fehlen Informationen, um ein neues Konto zu erstellen.")
 
     def helfen(self):
         self.stacked.setCurrentWidget(self.Hilfe_Container)

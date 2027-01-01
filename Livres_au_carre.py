@@ -405,7 +405,7 @@ class MainWindow(QMainWindow):
 
         Katalog_Such_HBox = QHBoxLayout()
         self.Katalog_Suchleiste = QLineEdit()
-        self.Katalog_Suchleiste.setFont(QFont(self.Schriftart, self.Schriftgroesse))
+        self.Katalog_Suchleiste.setFont(QFont("Arial", 11))
         self.Katalog_Suchleiste.setClearButtonEnabled(True)
         Katalog_Such_HBox.addWidget(self.Katalog_Suchleiste)
         self.Katalog_Suchen_Knopf = QPushButton("suchen")
@@ -461,11 +461,13 @@ class MainWindow(QMainWindow):
         index = 0
 
         for buch in BuchIDs:
+            Status_Label = QLabel("Status:")
+            Status_Label.setFont(QFont(self.Schriftart, self.Schriftgroesse))
             Buch_Anzeige = Buch()
             Buch_Anzeige.titelEinsetzen(Titel[index])
             Buch_Anzeige.infosEinsetzen(Autoren[index], Genres[index], Anmerkungen[index])
             Buch_Anzeige.bildEinsetzen(Bilder[index])
-            Buch_Anzeige.form.addRow("Status:", Buch_Anzeige.Status)
+            Buch_Anzeige.form.addRow(Status_Label, Buch_Anzeige.Status)
             if buch not in Ausgeliehene_Buecher:
                 Buch_Anzeige.Status.setText("verfügbar")
             else:
@@ -610,11 +612,11 @@ class MainWindow(QMainWindow):
         self.Neuer_Kunde_Form.addRow(Neuer_Kunde_Anmerkungen_Anzeige, self.Neuer_Kunde_Anmerkungen_Edit)
         Neuer_Kunde_VBox.addLayout(self.Neuer_Kunde_Form)
 
-        self.Bestaetigen_Knopf = QPushButton("bestätigen")
-        self.Bestaetigen_Knopf.setFont(QFont(self.Schriftart, self.Schriftgroesse))
-        self.Bestaetigen_Knopf.setStyleSheet("background-color: lightblue")
-        self.Bestaetigen_Knopf.clicked.connect(self.kundeEinfuegen)
-        Neuer_Kunde_VBox.addWidget(self.Bestaetigen_Knopf, alignment=Qt.AlignmentFlag.AlignHCenter)
+        self.Kunden_Bestaetigen_Knopf = QPushButton("bestätigen")
+        self.Kunden_Bestaetigen_Knopf.setFont(QFont(self.Schriftart, self.Schriftgroesse))
+        self.Kunden_Bestaetigen_Knopf.setStyleSheet("background-color: lightblue")
+        self.Kunden_Bestaetigen_Knopf.clicked.connect(self.kundeEinfuegen)
+        Neuer_Kunde_VBox.addWidget(self.Kunden_Bestaetigen_Knopf, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         self.Neuer_Kunde_Container = QWidget()
         self.Neuer_Kunde_Container.setLayout(Neuer_Kunde_VBox)
@@ -716,8 +718,9 @@ class MainWindow(QMainWindow):
         return self.Einstell_Container
 
     def nutzerErstellen(self):
-        Nutzer_VBox = QVBoxLayout()
         self.Nutzer_Stacked = QStackedLayout()
+
+        Nutzer_VBox = QVBoxLayout()
 
         self.Nutzer_Anzeige = QLabel("Nutzer")
         self.Nutzer_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse*4))
@@ -725,7 +728,10 @@ class MainWindow(QMainWindow):
         Nutzer_VBox.addWidget(self.Nutzer_Anzeige, alignment=Qt.AlignmentFlag.AlignTop)
 
         Nutzer_VBox.addWidget(self.Nutzer_Anzeige)
-        Nutzer_VBox.addLayout(self.Nutzer_Stacked)
+
+        self.Alle_Nutzer_Container = QWidget()
+        self.Alle_Nutzer_Container.setLayout(Nutzer_VBox)
+        self.Nutzer_Stacked.addWidget(self.Alle_Nutzer_Container)
 
         #angemeldeten Nutzer anzeigen
         Angemeldet_Nutzer_VBox = QVBoxLayout()
@@ -740,6 +746,7 @@ class MainWindow(QMainWindow):
         self.Abmelden_Knopf = QPushButton("abmelden")
         self.Abmelden_Knopf.setFont(QFont(self.Schriftart, self.Schriftgroesse))
         self.Abmelden_Knopf.setStyleSheet("background-color: lightblue")
+        self.Abmelden_Knopf.clicked.connect(self.abmelden)
 
         Angemeldet_Nutzer_VBox.addWidget(self.Angemeldet_Anzeige)
         Angemeldet_Nutzer_VBox.addWidget(self.Angemeldet_Name_Anzeige)
@@ -750,13 +757,52 @@ class MainWindow(QMainWindow):
         self.Nutzer_Stacked.addWidget(self.Angemeldet_Nutzer_Container)
 
         #neuen Nutzer hinzufügen
+        Neuer_Nutzer_VBox = QVBoxLayout()
+
+        Neuer_Nutzer_Anzeige = QLabel("neuer Nutzer")
+        Neuer_Nutzer_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse*4))
+        Neuer_Nutzer_Anzeige.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        Neuer_Nutzer_VBox.addWidget(Neuer_Nutzer_Anzeige, alignment=Qt.AlignmentFlag.AlignTop)
+
+        Neuer_Nutzer_Name_Anzeige = QLabel("Name:")
+        Neuer_Nutzer_Name_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse))
+
+        Neuer_Nutzer_Passwort_Anzeige = QLabel("Passwort:")
+        Neuer_Nutzer_Passwort_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse))
+
+        Neuer_Nutzer_Rechte_Anzeige = QLabel("Rechte")
+        Neuer_Nutzer_Rechte_Anzeige.setFont(QFont(self.Schriftart, self.Schriftgroesse))
+
+        self.Neuer_Nutzer_Name_Edit = QLineEdit()
+        self.Neuer_Nutzer_Name_Edit.setFont(QFont(self.Schriftart, self.Schriftgroesse))
+
+        self.Neuer_Nutzer_Passwort_Edit = QLineEdit()
+        self.Neuer_Nutzer_Passwort_Edit.setFont(QFont(self.Schriftart, self.Schriftgroesse))
+
+        self.Neuer_Nutzer_Rechte_CB = QComboBox()
+        self.Neuer_Nutzer_Rechte_CB.addItems(["Hilskraft","Administrator"])
+        self.Neuer_Nutzer_Rechte_CB.setFont(QFont(self.Schriftart, self.Schriftgroesse))
 
         self.Neuer_Nutzer_Knopf = QPushButton("neuen Nutzer\nhinzufügen")
         self.Neuer_Nutzer_Knopf.setFont(QFont(self.Schriftart, self.Schriftgroesse))
         self.Neuer_Nutzer_Knopf.setStyleSheet("background-color: lightblue")
+        self.Neuer_Nutzer_Knopf.clicked.connect(self.nutzerEinfuegen)
+
+        Neuer_Nutzer_Form = QFormLayout()
+        Neuer_Nutzer_Form.addRow(Neuer_Nutzer_Name_Anzeige, self.Neuer_Nutzer_Name_Edit)
+        Neuer_Nutzer_Form.addRow(Neuer_Nutzer_Passwort_Anzeige, self.Neuer_Nutzer_Passwort_Edit)
+        Neuer_Nutzer_Form.addRow(Neuer_Nutzer_Rechte_Anzeige, self.Neuer_Nutzer_Rechte_CB)
+
+        Neuer_Nutzer_VBox.addWidget(Neuer_Nutzer_Anzeige)
+        Neuer_Nutzer_VBox.addLayout(Neuer_Nutzer_Form)
+        Neuer_Nutzer_VBox.addWidget(self.Neuer_Nutzer_Knopf, alignment=Qt.AlignmentFlag.AlignHCenter)
+
+        self.Neuer_Nutzer_Container = QWidget()
+        self.Neuer_Nutzer_Container.setLayout(Neuer_Nutzer_VBox)
+        self.Nutzer_Stacked.addWidget(self.Neuer_Nutzer_Container)
 
         self.Nutzer_Container = QWidget()
-        self.Nutzer_Container.setLayout(Nutzer_VBox)
+        self.Nutzer_Container.setLayout(self.Nutzer_Stacked)
 
         return self.Nutzer_Container
 
@@ -1191,8 +1237,21 @@ class MainWindow(QMainWindow):
         self.Nutzer_Stacked.setCurrentWidget(self.Angemeldet_Nutzer_Container)
 
     def neuerNutzer(self):
+        self.Neuer_Nutzer_Name_Edit.setFocus()
+        self.stacked.setCurrentWidget(self.Nutzer_Container)
+        self.Nutzer_Stacked.setCurrentWidget(self.Neuer_Nutzer_Container)
+
+    def nutzerEinfuegen(self):
         if self.Rechte == "Administrator":
-            print()
+            eintrag = "INSERT INTO Nutzer (NutzerName, NutzerPasswort, NutzerBefugnisse) VALUES("
+
+            name = self.Neuer_Nutzer_Name_Edit.text()
+            passwort = self.Neuer_Nutzer_Passwort_Edit.text()
+            befugnisse = self.Neuer_Nutzer_Rechte_CB.currentText()
+
+            eintrag += "'"+name+"' ,"+"'"+passwort+"' ,"+"'"+befugnisse+"'"+")"
+            self.query.exec(eintrag)
+
         else:
             QMessage.warning(self, "Fehlende Rechte!", "Dem angemeldetem Konto fehlen die Berechtigungen, um ein neues Konto einzurichten.")
 
